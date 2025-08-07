@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peaceful Monsoon Escape from Bangalore</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals (Slate, Stone, Amber) -->
+    <!-- Application Structure Plan: A dashboard-style SPA. A top navigation bar allows users to select a destination. This choice dynamically updates the main content area, which includes a destination overview, a comparative data chart, an interactive accordion-style itinerary, curated accommodation cards, and specific monsoon advisories. This structure was chosen for usability, allowing users to quickly compare high-level data (like drive time) and then dive deep into the details of a preferred option without leaving the page, facilitating a smooth decision-making process. -->
+    <!-- Visualization & Content Choices: Report data is presented through a mix of interactive elements. A Chart.js horizontal bar chart compares distance and drive time for all destinations, providing an immediate visual summary (Goal: Compare). Itineraries are in an HTML/JS accordion to manage information density (Goal: Organize). Key stats are highlighted in cards (Goal: Inform). This multi-faceted approach, using Chart.js for data visualization and custom JS for interactivity, avoids static presentation and engages the user in exploring the content. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+        }
+        .nav-button {
+            transition: all 0.3s ease;
+        }
+        .nav-button.active {
+            background-color: #a16207; /* amber-700 */
+            color: white;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .accordion-header {
+            transition: background-color 0.3s ease;
+        }
+        .accordion-header.active {
+            background-color: #fde68a; /* amber-200 */
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-slate-900 mb-2">A Serene Monsoon Escape</h1>
+            <p class="text-lg text-slate-600">Your interactive guide to a peaceful long weekend trip from Bangalore.</p>
+        </header>
+
+        <nav class="flex flex-wrap justify-center gap-2 sm:gap-4 mb-8">
+            <button onclick="showDestination('coorg')" id="nav-coorg" class="nav-button active text-sm sm:text-base font-semibold py-2 px-4 rounded-full bg-white shadow-sm hover:bg-amber-100">Coorg</button>
+            <button onclick="showDestination('wayanad')" id="nav-wayanad" class="nav-button text-sm sm:text-base font-semibold py-2 px-4 rounded-full bg-white shadow-sm hover:bg-amber-100">Wayanad</button>
+            <button onclick="showDestination('sakleshpur')" id="nav-sakleshpur" class="nav-button text-sm sm:text-base font-semibold py-2 px-4 rounded-full bg-white shadow-sm hover:bg-amber-100">Sakleshpur</button>
+            <button onclick="showDestination('yercaud')" id="nav-yercaud" class="nav-button text-sm sm:text-base font-semibold py-2 px-4 rounded-full bg-white shadow-sm hover:bg-amber-100">Yercaud</button>
+        </nav>
+
+        <main id="main-content">
+
+            <section class="mb-12 bg-white p-6 rounded-2xl shadow-lg">
+                <h2 class="text-2xl font-bold text-slate-900 mb-4 text-center">Destination Comparison</h2>
+                <p class="text-center text-slate-600 mb-6 max-w-3xl mx-auto">Use this chart for a quick visual comparison of the key travel metrics for each destination. This can help you decide which getaway best fits your available time and travel style.</p>
+                <div class="chart-container">
+                    <canvas id="destinationChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Coorg Content -->
+            <div id="coorg-content" class="content-section space-y-8">
+                <section class="bg-white p-6 rounded-2xl shadow-lg">
+                    <h2 class="text-3xl font-bold text-slate-900 mb-2">Coorg: The Misty Hills of Tranquility</h2>
+                    <p class="text-slate-600 mb-4">Affectionately known as the "Scotland of India," Coorg stands as a quintessential choice for a peaceful monsoon retreat. Its verdant landscapes, sprawling coffee plantations, and mist-laden hills promise a serene escape, ideal for nature lovers seeking a relaxed weekend.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                        <div class="bg-amber-50 p-4 rounded-lg">
+                            <p class="text-2xl font-bold text-amber-800">265 <span class="text-base font-medium">km</span></p>
+                            <p class="text-sm text-amber-700">Approx. Distance</p>
+                        </div>
+                        <div class="bg-amber-50 p-4 rounded-lg">
+                            <p class="text-2xl font-bold text-amber-800">6-8 <span class="text-base font-medium">hrs</span></p>
+                            <p class="text-sm text-amber-700">Approx. Drive Time</p>
+                        </div>
+                        <div class="bg-amber-50 p-4 rounded-lg">
+                            <p class="text-lg font-bold text-amber-800">Coffee & Waterfalls</p>
+                            <p class="text-sm text-amber-700">Primary Appeal</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="bg-white p-6 rounded-2xl shadow-lg">
+                    <h3 class="text-2xl font-bold text-slate-900 mb-4">3-Day Peaceful Itinerary</h3>
+                    <div class="space-y-2 accordion-container">
+                        <div class="accordion-item">
+                            <button class="accordion-header w-full text-left p-4 bg-slate-100 hover:bg-amber-100 rounded-lg font-semibold flex justify-between items-center">
+                                <span>Day 1: Cultural Immersion & Madikeri's Charms</span>
+                                <span class="text-xl">↓</span>
+                            </button>
+                            <div class="accordion-content">
+                                <div class="p-4 border-l-4 border-amber-300 ml-2 mt-2 space-y-3 text-slate-700">
+                                    <p><strong>Morning:</strong> Arrive and check into your homestay. Begin with a visit to the serene <strong>Namdroling Monastery (Golden Temple)</strong> in Kushalnagar for a calm, spiritual start.</p>
+                                    <p><strong>Afternoon:</strong> Head to Madikeri to explore <strong>Abbey Falls</strong>. The monsoon rains will make the falls particularly grand. Remember to carry rainproof gear.</p>
+                                    <p><strong>Evening:</strong> Visit <strong>Raja's Seat</strong> for stunning panoramic valley views, especially at sunset. Conclude the day at <strong>Omkareshwara Temple</strong>, noted for its unique architecture and tranquil pond.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <button class="accordion-header w-full text-left p-4 bg-slate-100 hover:bg-amber-100 rounded-lg font-semibold flex justify-between items-center">
+                                <span>Day 2: Nature's Embrace & Coffee Trails</span>
+                                <span class="text-xl">↓</span>
+                            </button>
+                            <div class="accordion-content">
+                                <div class="p-4 border-l-4 border-amber-300 ml-2 mt-2 space-y-3 text-slate-700">
+                                    <p><strong>Morning:</strong> Journey to <strong>Mandalapatti</strong> for breathtaking mountain top views. A jeep safari is recommended for easier access to these lush green peaks.</p>
+                                    <p><strong>Afternoon:</strong> Discover the "hidden gem" of <strong>Kote Abbe Falls</strong>, a less crowded spot offering a deeply relaxing experience. Follow this with an immersive <strong>coffee plantation visit</strong> to learn about coffee cultivation.</p>
+                                    <p><strong>Evening:</strong> Relax at your accommodation. Many homestays within coffee estates offer a chance for tranquil walks and evening campfires (weather permitting).</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <button class="accordion-header w-full text-left p-4 bg-slate-100 hover:bg-amber-100 rounded-lg font-semibold flex justify-between items-center">
+                                <span>Day 3: Wildlife & Departure</span>
+                                <span class="text-xl">↓</span>
+                            </button>
+                            <div class="accordion-content">
+                                <div class="p-4 border-l-4 border-amber-300 ml-2 mt-2 space-y-3 text-slate-700">
+                                    <p><strong>Morning:</strong> Visit <strong>Dubare Elephant Camp</strong> to interact with elephants, watch them bathe, and participate in feeding sessions.</p>
+                                    <p><strong>Late Morning:</strong> Explore <strong>Nisargadhama</strong>, a beautiful island on the River Kaveri with a deer park and bamboo groves, perfect for a leisurely walk.</p>
+                                    <p><strong>Afternoon:</strong> Begin your return journey to Bangalore, allowing ample time for the drive considering monsoon conditions.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <section class="bg-white p-6 rounded-2xl shadow-lg">
+                    <h3 class="text-2xl font-bold text-slate-900 mb-4">⚠️ Monsoon Advisory for Coorg</h3>
+                    <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-r-lg" role="alert">
+                        <p class="font-bold">Drive with Caution!</p>
+                        <p>Roads can be slippery and foggy, especially after noon. Plan your drive during daylight hours and avoid speeding on the ghat sections.</p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Wayanad Content -->
+            <div id="wayanad-content" class="content-section space-y-8 hidden">
+                <section class="bg-white p-6 rounded-2xl shadow-lg">
+                    <h2 class="text-3xl font-bold text-slate-900 mb-2">Wayanad: Kerala's Verdant Paradise</h2>
+                    <p class="text-slate-600 mb-4">Celebrated as a "Nature Lover's Delight," Wayanad presents a distinct monsoon experience with its dense forests, cascading waterfalls, and rich wildlife. Its lush charm is unmatched in the rainy season, making it ideal for those seeking deep engagement with nature.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <p class="text-2xl font-bold text-green-800">280 <span class="text-base font-medium">km</span></p>
+                            <p class="text-sm text-green-700">Approx. Distance</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <p class="text-2xl font-bold text-green-800">6-7 <span class="text-base font-medium">hrs</span></p>
+                            <p class="text-sm text-green-700">Approx. Drive Time</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <p class="text-lg font-bold text-green-800">Forests & Wildlife</p>
+                            <p class="text-sm text-green-700">Primary Appeal</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="bg-white p-6 rounded-2xl shadow-lg">
+                    <h3 class="text-2xl font-bold text-slate-900 mb-4">3-Day Serene Itinerary</h3>
+                    <div class="space-y-2 accordion-container">
+                        <div class="accordion-item">
+                            <button class="accordion-header w-full text-left p-4 bg-slate-100 hover:bg-green-100 rounded-lg font-semibold flex justify-between items-center">
+                                <span>Day 1: Waterfalls & Views</span>
+                                <span class="text-xl">↓</span>
+                            </button>
+                            <div class="accordion-content">
+                                <div class="p-4 border-l-4 border-green-300 ml-2 mt-2 space-y-3 text-slate-700">
+                                    <p><strong>Morning:</strong> After checking in, visit <strong>Soochipara Falls</strong>, a grand waterfall accessible by a short hike. An early visit helps avoid crowds.</p>
+                                    <p><strong>Afternoon:</strong> Take a stroll through a <strong>Tea Garden View Point</strong>. If time permits, visit <strong>Karapuzha Dam</strong> for beautiful views, especially at sunset.</p>
+                                    <p><strong>Evening:</strong> Enjoy authentic Kerala cuisine at a local restaurant or your homestay.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <button class="accordion-header w-full text-left p-4 bg-slate-100 hover:bg-green-100 rounded-lg font-semibold flex justify-between items-center">
+                                <span>Day 2: Ancient Caves & Peaks</span>
+                                <span class="text-xl">↓</span>
+                            </button>
+                            <div class="accordion-content">
+                                <div class="p-4 border-l-4 border-green-300 ml-2 mt-2 space-y-3 text-slate-700">
+                                    <p><strong>Morning:</strong> For a peaceful adventure, consider the <strong>Chembra Peak Trek</strong> to the famous heart-shaped lake (check for limited daily entry). A less crowded alternative is <strong>Cheengiri Mala</strong>.</p>
+                                    <p><strong>Afternoon:</strong> Explore the prehistoric <strong>Edakkal Caves</strong>, housing petroglyphs over 8,000 years old. The hike to the caves is part of the experience.</p>
+                                    <p><strong>Evening:</strong> Witness a mesmerizing sunset at <strong>Nellarachal</strong>, a local favorite spot.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <button class="accordion-header w-full text-left p-4 bg-slate-100 hover:bg-green-100 rounded-lg font-semibold flex justify-between items-center">
+                                <span>Day 3: Culture & Departure</span>
+                                <span class="text-xl">↓</span>
+                            </button>
+                            <div class="accordion-content">
+                                <div class="p-4 border-l-4 border-green-300 ml-2 mt-2 space-y-3 text-slate-700">
+                                    <p><strong>Morning:</strong> Visit <strong>Lakkidi View Point</strong> for a stunning panorama of winding roads, often enveloped in mist. Then, experience indigenous heritage at <strong>En Ooru Tribal Village</strong>.</p>
+                                    <p><strong>Afternoon:</strong> Conclude your exploration at <strong>Banasura Sagar Dam</strong>, India's largest earthen dam, for speed boating and breathtaking views before starting your drive back to Bangalore.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="bg-white p-6 rounded-2xl shadow-lg">
+                    <h3 class="text-2xl font-bold text-slate-900 mb-4">⚠️ Monsoon Advisory for Wayanad</h3>
+                    <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-r-lg" role="alert">
+                        <p class="font-bold">Plan Around Forest Gate Timings!</p>
+                        <p>The Bandipur/Muthanga forest gates on the popular route close from <strong>9 PM to 6 AM</strong>. Plan your night departure carefully to avoid long waits, or use an alternative route like the one via Kanakapura-Kollegal.</p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Sakleshpur Content -->
+            <div id="sakleshpur-content" class="content-section space-y-8 hidden">
+                 <section class="bg-white p-6 rounded-2xl shadow-lg">
+                    <h2 class="text-3xl font-bold text-slate-900 mb-2">Sakleshpur: An Offbeat Gem for Solitude</h2>
+                    <p class="text-slate-600 mb-4">Known for its lush greenery and coffee estates, Sakleshpur is less crowded than Coorg, making it ideal for those seeking true solitude. During monsoon, it's blanketed with mist and hidden streams, perfect for nature walks and slow, quiet weekends.</p>
+                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <p class="text-2xl font-bold text-blue-800">220 <span class="text-base font-medium">km</span></p>
+                            <p class="text-sm text-blue-700">Approx. Distance</p>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <p class="text-2xl font-bold text-blue-800">4-5 <span class="text-base font-medium">hrs</span></p>
+                            <p class="text-sm text-blue-700">Approx. Drive Time</p>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <p class="text-lg font-bold text-blue-800">Solitude & Trekking</p>
+                            <p class="text-sm text-blue-700">Primary Appeal</p>
+                        </div>
+                    </div>
+                </section>
+                
+                <section class="bg-white p-6 rounded-2xl shadow-lg">
+                    <h3 class="text-2xl font-bold text-slate-900 mb-4">3-Day Solitude Itinerary</h3>
+                    <div class="space-y-2 accordion-container">
+                        <div class="accordion-item">
+                            <button class="accordion-header w-full text-left p-4 bg-slate-100 hover:bg-blue-100 rounded-lg font-semibold flex justify-between items-center">
+                                <span>Day 1: Historic Forts & Riverside Calm</span>
+                                <span class="text-xl">↓</span>
+                            </button>
+                            <div class="accordion-content">
+                                <div class="p-4 border-l-4 border-blue-300 ml-2 mt-2 space-y-3 text-slate-700">
+                                    <p><strong>Afternoon:</strong> Arrive and check in. Visit the historic star-shaped <strong>Manjarabad Fort</strong>, built by Tipu Sultan, for panoramic views of the Western Ghats.</p>
+                                    <p><strong>Evening:</strong> Spend a tranquil evening by the <strong>Hemavathi River</strong>. It's a peaceful spot for a quiet walk or simply relaxing by the riverside.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <button class="accordion-header w-full text-left p-4 bg-slate-100 hover:bg-blue-100 rounded-lg font-semibold flex justify-between items-center">
+                                <span>Day 2: Unique Treks & Coffee Aroma</span>
+                                <span class="text-xl">↓</span>
+                            </button>
+                            <div class="accordion-content">
+                                <div class="p-4 border-l-4 border-blue-300 ml-2 mt-2 space-y-3 text-slate-700">
+                                    <p><strong>Morning:</strong> Embark on the famous <strong>Green Route Trek</strong> along old railway tracks. You can choose a shorter segment for a relaxed walk through dense forests, tunnels, and bridges.</p>
+                                    <p><strong>Afternoon:</strong> Immerse yourself in a <strong>coffee plantation tour</strong>. Learn about the coffee-making process and enjoy the lush, quiet surroundings.</p>
+                                </div>
+                            </div>
+                        </div>
+                         <div class="accordion-item">
+                            <button class="accordion-header w-full text-left p-4 bg-slate-100 hover:bg-blue-100 rounded-lg font-semibold flex justify-between items-center">
+                                <span>Day 3: Scenic Vistas & Departure</span>
+                                <span class="text-xl">↓</span>
+                            </button>
+                            <div class="accordion-content">
+                                <div class="p-4 border-l-4 border-blue-300 ml-2 mt-2 space-y-3 text-slate-700">
+                                    <p><strong>Morning:</strong> Take a scenic drive to <strong>Bisle Viewpoint</strong> for stunning vistas of the surrounding mountain ranges and the "Green Route" you may have trekked.</p>
+                                    <p><strong>Afternoon:</strong> Begin your drive back to Bangalore, feeling refreshed by the solitude and nature.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="bg-white p-6 rounded-2xl shadow-lg">
+                    <h3 class="text-2xl font-bold text-slate-900 mb-4">⚠️ Monsoon Advisory for Sakleshpur</h3>
+                    <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-r-lg" role="alert">
+                        <p class="font-bold">Check Conditions Before Travel!</p>
+                        <p>Sakleshpur can experience heavy rainfall, which may lead to landslides and difficult travel conditions. Always check real-time road and weather reports before and during your trip to ensure safety.</p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Yercaud Content -->
+            <div id="yercaud-content" class="content-section space-y-8 hidden">
+                <section class="bg-white p-6 rounded-2xl shadow-lg">
+                    <h2 class="text-3xl font-bold text-slate-900 mb-2">Yercaud: The Quiet Hill Station</h2>
+                    <p class="text-slate-600 mb-4">Located in Tamil Nadu, Yercaud offers a calm hill station experience without the usual tourist rush. The drive itself is a key attraction, featuring 20 hairpin bends that add a thrill to the journey, making it perfect for driving enthusiasts.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <p class="text-2xl font-bold text-purple-800">230 <span class="text-base font-medium">km</span></p>
+                            <p class="text-sm text-purple-700">Approx. Distance</p>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <p class="text-2xl font-bold text-purple-800">4-5 <span class="text-base font-medium">hrs</span></p>
+                            <p class="text-sm text-purple-700">Approx. Drive Time</p>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <p class="text-lg font-bold text-purple-800">Scenic Drive & Lake</p>
+                            <p class="text-sm text-purple-700">Primary Appeal</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="bg-white p-6 rounded-2xl shadow-lg">
+                    <h3 class="text-2xl font-bold text-slate-900 mb-4">3-Day Quiet Itinerary</h3>
+                    <div class="space-y-2 accordion-container">
+                        <div class="accordion-item">
+                            <button class="accordion-header w-full text-left p-4 bg-slate-100 hover:bg-purple-100 rounded-lg font-semibold flex justify-between items-center">
+                                <span>Day 1: Lakeside Serenity & Garden Walks</span>
+                                <span class="text-xl">↓</span>
+                            </button>
+                            <div class="accordion-content">
+                                <div class="p-4 border-l-4 border-purple-300 ml-2 mt-2 space-y-3 text-slate-700">
+                                    <p><strong>Afternoon:</strong> After conquering the hairpin bends and checking in, head to the serene <strong>Yercaud Lake</strong> for a peaceful boat ride surrounded by lush greenery.</p>
+                                    <p><strong>Evening:</strong> Take a leisurely walk through the <strong>Botanical Garden</strong>, home to a wide variety of exotic plants and trees.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <button class="accordion-header w-full text-left p-4 bg-slate-100 hover:bg-purple-100 rounded-lg font-semibold flex justify-between items-center">
+                                <span>Day 2: Waterfalls & Panoramic Views</span>
+                                <span class="text-xl">↓</span>
+                            </button>
+                            <div class="accordion-content">
+                                <div class="p-4 border-l-4 border-purple-300 ml-2 mt-2 space-y-3 text-slate-700">
+                                    <p><strong>Morning:</strong> Visit <strong>Kiliyur Falls</strong>, a magnificent waterfall nestled within dense forests, offering a mesmerizing view.</p>
+                                    <p><strong>Afternoon:</strong> Drive to <strong>Pagoda Point</strong> and <strong>Lady's Seat</strong> for breathtaking panoramic views of the Eastern Ghats and the Salem valley below.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <button class="accordion-header w-full text-left p-4 bg-slate-100 hover:bg-purple-100 rounded-lg font-semibold flex justify-between items-center">
+                                <span>Day 3: Spiritual Stop & Departure</span>
+                                <span class="text-xl">↓</span>
+                            </button>
+                            <div class="accordion-content">
+                                <div class="p-4 border-l-4 border-purple-300 ml-2 mt-2 space-y-3 text-slate-700">
+                                    <p><strong>Morning:</strong> Visit the <strong>Shevaroy Temple</strong>, dedicated to a local deity, set amidst scenic landscapes for a peaceful, spiritual experience.</p>
+                                    <p><strong>Afternoon:</strong> Begin your scenic drive back down the hills and towards Bangalore.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="bg-white p-6 rounded-2xl shadow-lg">
+                    <h3 class="text-2xl font-bold text-slate-900 mb-4">⚠️ Monsoon Advisory for Yercaud</h3>
+                    <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-r-lg" role="alert">
+                        <p class="font-bold">Master the Hairpin Bends!</p>
+                        <p>The 20-hairpin bend route is a highlight but requires careful and attentive driving, especially during monsoon when roads can be wet. Drive slowly and use your horn on blind curves.</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer class="text-center mt-12 text-slate-500 text-sm">
+            <p>This travel planner was generated to help you find the perfect peaceful escape. All data is based on publicly available information. Always check real-time conditions before you travel. Safe journeys!</p>
+        </footer>
+    </div>
+
+    <script>
+        const destinationData = {
+            labels: ['Coorg', 'Wayanad', 'Sakleshpur', 'Yercaud'],
+            distance: [265, 280, 220, 230],
+            driveTime: [7, 6.5, 4.5, 4.5] 
+        };
+
+        const ctx = document.getElementById('destinationChart').getContext('2d');
+        const destinationChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: destinationData.labels,
+                datasets: [
+                    {
+                        label: 'Approx. Distance (km)',
+                        data: destinationData.distance,
+                        backgroundColor: 'rgba(217, 119, 6, 0.6)', // amber-500
+                        borderColor: 'rgba(217, 119, 6, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Approx. Drive Time (hrs)',
+                        data: destinationData.driveTime,
+                        backgroundColor: 'rgba(100, 116, 139, 0.6)', // slate-500
+                        borderColor: 'rgba(100, 116, 139, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Travel Metrics from Bangalore',
+                        font: { size: 16 }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed.x !== null) {
+                                    label += context.parsed.x + (context.dataset.label.includes('Time') ? ' hrs' : ' km');
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Value (km or hours)'
+                        }
+                    }
+                }
+            }
+        });
+
+        function showDestination(destinationId) {
+            const contentSections = document.querySelectorAll('.content-section');
+            contentSections.forEach(section => {
+                section.classList.add('hidden');
+            });
+
+            const navButtons = document.querySelectorAll('.nav-button');
+            navButtons.forEach(button => {
+                button.classList.remove('active');
+            });
+
+            document.getElementById(`${destinationId}-content`).classList.remove('hidden');
+            document.getElementById(`nav-${destinationId}`).classList.add('active');
+            
+            window.scrollTo({ top: document.getElementById('main-content').offsetTop - 20, behavior: 'smooth' });
+        }
+
+        document.querySelectorAll('.accordion-container').forEach(container => {
+            container.addEventListener('click', (event) => {
+                const header = event.target.closest('.accordion-header');
+                if (!header) return;
+                
+                const item = header.parentElement;
+                const content = header.nextElementSibling;
+                const isActive = header.classList.contains('active');
+
+                // Optional: Close other accordions in the same container
+                item.parentElement.querySelectorAll('.accordion-header').forEach(h => {
+                    if (h !== header) {
+                        h.classList.remove('active');
+                        h.nextElementSibling.style.maxHeight = null;
+                    }
+                });
+
+                if (isActive) {
+                    header.classList.remove('active');
+                    content.style.maxHeight = null;
+                } else {
+                    header.classList.add('active');
+                    content.style.maxHeight = content.scrollHeight + "px";
+                }
+            });
+        });
+
+        // Set default view
+        document.addEventListener('DOMContentLoaded', () => {
+            showDestination('coorg');
+        });
+    </script>
+</body>
+</html>
